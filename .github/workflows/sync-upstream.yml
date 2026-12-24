@@ -1,0 +1,28 @@
+name: Sync upstream master
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sync-upstream-master
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'Meepo268/dsh-purge'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Fetch and merge upstream master
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/kingcharleslzy-ai/dsh-purge.git
+          git fetch upstream master
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            merge --no-edit upstream/master
+          git push origin HEAD:master
