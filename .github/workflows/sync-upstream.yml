@@ -17,12 +17,10 @@ jobs:
         with:
           ref: master
           fetch-depth: 0
-      - name: Fetch and merge upstream master
+      - name: Mirror upstream master
         run: |
           set -euo pipefail
           git remote add upstream https://github.com/kingcharleslzy-ai/dsh-purge.git
           git fetch upstream master
-          git -c user.name='github-actions[bot]' \
-            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            merge --no-edit upstream/master
-          git push origin HEAD:master
+          git reset --hard upstream/master
+          git push --force origin HEAD:master
